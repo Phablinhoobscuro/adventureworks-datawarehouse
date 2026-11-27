@@ -1,13 +1,11 @@
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from airflow.sdk import dag, task
 
-from etl.conexoes import (
-    conectar_sql_server,
-    conectar_postgres,
-)
+from etl.conexoes import conectar_postgres
 
-from etl.incremental.pipeline_incremental import (
+from etl.incremental.pipeline_dw_staging import (
     executar_dim_produto,
     executar_dim_territorio,
     executar_dim_tempo,
@@ -18,8 +16,8 @@ from etl.incremental.pipeline_incremental import (
 @dag(
     dag_id="etl_adventureworks_dw",
     description=(
-        "ETL incremental do AdventureWorks2016 "
-        "para o Data Warehouse PostgreSQL."
+        "Carga incremental da camada de staging "
+        "para o Data Warehouse AdventureWorks."
     ),
     schedule=None,
     start_date=datetime(2026, 1, 1),
@@ -31,56 +29,121 @@ from etl.incremental.pipeline_incremental import (
     },
     tags=[
         "adventureworks",
-        "etl",
         "dw",
+        "etl",
         "incremental",
+        "staging",
     ],
 )
 def etl_adventureworks_dw():
 
+    # ========================================================
+    # TESTAR POSTGRESQL
+    # ========================================================
+
     @task
-    def testar_conexoes():
+    def testar_conexao_dw():
         """
-        Valida o acesso ao SQL Server de origem
-        e ao PostgreSQL do Data Warehouse antes
-        de iniciar a ETL.
+        Valida a conexão com o PostgreSQL que contém
+        tanto a camada de staging quanto o Data Warehouse.
         """
 
-        sql_server = None
         postgres = None
 
         try:
-            sql_server = conectar_sql_server()
             postgres = conectar_postgres()
 
             print(
-                "Conexão com SQL Server validada com sucesso."
-            )
-
-            print(
-                "Conexão com PostgreSQL DW validada com sucesso."
+                "Conexão com PostgreSQL DW "
+                "validada com sucesso."
             )
 
             return {
-                "sql_server": "ok",
-                "postgres_dw": "ok",
+                "postgres_dw": "ok"
             }
 
         finally:
-            if sql_server is not None:
-                sql_server.close()
-
             if postgres is not None:
                 postgres.close()
 
+    # ========================================================
+    # PREPARAR STAR SCHEMA
+    # ========================================================
+
+    @task
+    def preparar_star_schema():
+        """
+        Cria ou valida automaticamente a estrutura
+        dimensional do Data Warehouse.
+
+        Executa:
+        01_modelo_fisico_dw_postgresql_final.sql
+        02_controle_etl.sql
+
+        Os scripts são idempotentes, portanto podem
+        ser executados novamente sem recriar ou
+        duplicar estruturas existentes.
+        """
+
+        arquivos_sql = [
+            Path(
+                "/opt/airflow/sql/"
+                "01_modelo_fisico_dw_postgresql_final.sql"
+            ),
+            Path(
+                "/opt/airflow/sql/"
+                "02_controle_etl.sql"
+            ),
+        ]
+
+        postgres = conectar_postgres()
+        cursor = postgres.cursor()
+
+        try:
+
+            for caminho in arquivos_sql:
+
+                if not caminho.exists():
+                    raise FileNotFoundError(
+                        f"Script não encontrado: {caminho}"
+                    )
+
+                sql = caminho.read_text(
+                    encoding="utf-8-sig"
+                )
+
+                print(
+                    f"Executando script: {caminho.name}"
+                )
+
+                cursor.execute(sql)
+
+            postgres.commit()
+
+            print(
+                "Star Schema e estruturas de controle "
+                "validados/criados com sucesso."
+            )
+
+        except Exception:
+            postgres.rollback()
+            raise
+
+        finally:
+            cursor.close()
+            postgres.close()
+
+    # ========================================================
+    # DIM PRODUTO
+    # ========================================================
+
     @task
     def carregar_dim_produto():
-        sql_server = conectar_sql_server()
+
         postgres = conectar_postgres()
 
         try:
             resultado = executar_dim_produto(
-                sql_server,
                 postgres
             )
 
@@ -90,17 +153,19 @@ def etl_adventureworks_dw():
             return resultado
 
         finally:
-            sql_server.close()
             postgres.close()
+
+    # ========================================================
+    # DIM TERRITÓRIO
+    # ========================================================
 
     @task
     def carregar_dim_territorio():
-        sql_server = conectar_sql_server()
+
         postgres = conectar_postgres()
 
         try:
             resultado = executar_dim_territorio(
-                sql_server,
                 postgres
             )
 
@@ -110,17 +175,19 @@ def etl_adventureworks_dw():
             return resultado
 
         finally:
-            sql_server.close()
             postgres.close()
+
+    # ========================================================
+    # DIM TEMPO
+    # ========================================================
 
     @task
     def carregar_dim_tempo():
-        sql_server = conectar_sql_server()
+
         postgres = conectar_postgres()
 
         try:
             resultado = executar_dim_tempo(
-                sql_server,
                 postgres
             )
 
@@ -130,17 +197,19 @@ def etl_adventureworks_dw():
             return resultado
 
         finally:
-            sql_server.close()
             postgres.close()
+
+    # ========================================================
+    # FATO VENDA
+    # ========================================================
 
     @task
     def carregar_fato_venda():
-        sql_server = conectar_sql_server()
+
         postgres = conectar_postgres()
 
         try:
             resultado = executar_fato_venda(
-                sql_server,
                 postgres
             )
 
@@ -150,10 +219,15 @@ def etl_adventureworks_dw():
             return resultado
 
         finally:
-            sql_server.close()
             postgres.close()
 
-    inicio = testar_conexoes()
+    # ========================================================
+    # DEPENDÊNCIAS
+    # ========================================================
+
+    inicio = testar_conexao_dw()
+
+    estrutura = preparar_star_schema()
 
     produto = carregar_dim_produto()
     territorio = carregar_dim_territorio()
@@ -161,7 +235,9 @@ def etl_adventureworks_dw():
 
     fato = carregar_fato_venda()
 
-    inicio >> [
+    inicio >> estrutura
+
+    estrutura >> [
         produto,
         territorio,
         tempo,

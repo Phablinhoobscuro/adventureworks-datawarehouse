@@ -6,22 +6,12 @@ def transformar_fato_venda(
     df_produto,
     df_territorio
 ):
-    """
-    Transforma os dados de vendas extraídos do AdventureWorks
-    para o formato esperado pela fato dw.fato_venda.
-
-    As chaves substitutas de produto e território são obtidas
-    a partir das dimensões já carregadas no Data Warehouse.
-    """
 
     df = df_vendas.copy()
 
     df_produto = df_produto.copy()
     df_territorio = df_territorio.copy()
 
-    # -----------------------------
-    # PADRONIZAÇÃO DOS NOMES
-    # -----------------------------
 
     df = df.rename(columns={
         "SalesOrderID": "sales_order_id",
@@ -38,9 +28,6 @@ def transformar_fato_venda(
         "ModifiedDate": "modified_date"
     })
 
-    # -----------------------------
-    # DATA / SK_TEMPO
-    # -----------------------------
 
     df["OrderDate"] = pd.to_datetime(
         df["OrderDate"],
@@ -57,9 +44,7 @@ def transformar_fato_venda(
         .astype(int)
     )
 
-    # -----------------------------
-    # IDS DA ORIGEM
-    # -----------------------------
+  
 
     df["ProductID"] = pd.to_numeric(
         df["ProductID"],
@@ -81,9 +66,7 @@ def transformar_fato_venda(
         errors="coerce"
     ).astype("Int64")
 
-    # -----------------------------
-    # SK_PRODUTO
-    # -----------------------------
+ 
 
     df = df.merge(
         df_produto[
@@ -97,16 +80,14 @@ def transformar_fato_venda(
         how="left"
     )
 
-    # Produto desconhecido
+   
     df["sk_produto"] = (
         df["sk_produto"]
         .fillna(-1)
         .astype(int)
     )
 
-    # -----------------------------
-    # SK_TERRITORIO
-    # -----------------------------
+
 
     df = df.merge(
         df_territorio[
@@ -120,16 +101,13 @@ def transformar_fato_venda(
         how="left"
     )
 
-    # Território desconhecido
     df["sk_territorio"] = (
         df["sk_territorio"]
         .fillna(-1)
         .astype(int)
     )
 
-    # -----------------------------
-    # CAMPOS INTEIROS
-    # -----------------------------
+
 
     colunas_inteiras = [
         "sales_order_id",
@@ -153,9 +131,6 @@ def transformar_fato_venda(
             .astype(int)
         )
 
-    # -----------------------------
-    # CAMPOS NUMÉRICOS
-    # -----------------------------
 
     colunas_numericas = [
         "preco_unitario",
@@ -173,36 +148,24 @@ def transformar_fato_venda(
             errors="coerce"
         )
 
-    # -----------------------------
-    # ORIGEM DO CUSTO
-    # -----------------------------
-
+   
     df["origem_custo"] = (
         df["origem_custo"]
         .fillna("FALLBACK_ATUAL")
     )
 
-    # -----------------------------
-    # MARGEM BRUTA
-    # -----------------------------
 
     df["margem_bruta"] = (
         df["valor_receita"]
         - df["custo_total"]
     )
 
-    # -----------------------------
-    # CONTROLE INCREMENTAL
-    # -----------------------------
 
     df["modified_date"] = pd.to_datetime(
         df["modified_date"],
         errors="coerce"
     )
 
-    # -----------------------------
-    # REMOVER DUPLICIDADES
-    # -----------------------------
 
     df = df.drop_duplicates(
         subset=[

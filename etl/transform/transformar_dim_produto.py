@@ -2,10 +2,7 @@ import pandas as pd
 
 
 def transformar_dim_produto(df):
-    """
-    Transforma os dados de produtos extraídos do AdventureWorks
-    para o formato esperado pela dimensão dw.dim_produto.
-    """
+   
 
     df = df.copy()
 
@@ -21,9 +18,7 @@ def transformar_dim_produto(df):
         "ModifiedDate": "modified_date"
     })
 
-    # -----------------------------
-    # CHAVE DE NEGÓCIO
-    # -----------------------------
+  
 
     df["product_id_oltp"] = pd.to_numeric(
         df["product_id_oltp"],
@@ -39,9 +34,7 @@ def transformar_dim_produto(df):
         .astype(int)
     )
 
-    # -----------------------------
-    # ATRIBUTOS TEXTUAIS
-    # -----------------------------
+ 
 
     df["nome_produto"] = (
         df["nome_produto"]
@@ -73,27 +66,21 @@ def transformar_dim_produto(df):
         .fillna("Não classificado")
     )
 
-    # -----------------------------
-    # PREÇO
-    # -----------------------------
+
 
     df["preco_lista"] = pd.to_numeric(
         df["preco_lista"],
         errors="coerce"
     ).fillna(0)
 
-    # -----------------------------
-    # DATA DE ALTERAÇÃO DA ORIGEM
-    # -----------------------------
+ 
 
     df["modified_date"] = pd.to_datetime(
         df["modified_date"],
         errors="coerce"
     )
 
-    # -----------------------------
-    # REMOVER DUPLICIDADES
-    # -----------------------------
+
 
     df = df.drop_duplicates(
         subset=["product_id_oltp"],

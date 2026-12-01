@@ -2,13 +2,6 @@ import pandas as pd
 
 
 def extrair_dim_produto(conexao_sql_server, data_controle=None):
-    """
-    Extrai produtos do AdventureWorks.
-
-    Quando data_controle é informada, retorna apenas produtos
-    modificados após a última execução da ETL.
-    """
-
     sql = """
         SELECT
             p.ProductID,

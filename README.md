@@ -622,7 +622,7 @@ SQL Server → Staging → DW
 ### 1. Preparar o `.env`
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item env.example .env
 ```
 
 Preencha as credenciais localmente.

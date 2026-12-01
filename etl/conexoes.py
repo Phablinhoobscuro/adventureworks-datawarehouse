@@ -10,41 +10,15 @@ except ImportError:
     BaseHook = None
 
 
-# ============================================================
-# IDs das Connections cadastradas no Apache Airflow
-# ============================================================
 
 SQLSERVER_CONN_ID = "adventureworks_sqlserver"
 POSTGRES_CONN_ID = "postgres_dw"
 
 
-# ============================================================
-# SQL SERVER
-# ============================================================
 
 def conectar_sql_server():
-    """
-    Cria conexão com o SQL Server que contém o AdventureWorks.
+ 
 
-    Prioridade:
-    1. Airflow Connection 'adventureworks_sqlserver'
-    2. Variáveis de ambiente como fallback
-
-    O fallback é utilizado somente quando a Airflow Connection
-    não está disponível.
-
-    Caso a Airflow Connection exista, mas a conexão com o banco
-    falhe, a exceção é propagada. Dessa forma, o Apache Airflow
-    pode registrar corretamente a falha e executar os retries
-    configurados na DAG.
-
-    O fallback também permite que a ETL continue podendo ser
-    executada manualmente fora do contexto do Apache Airflow.
-    """
-
-    # --------------------------------------------------------
-    # Tenta obter a Connection cadastrada no Airflow
-    # --------------------------------------------------------
 
     if BaseHook is not None:
         try:
@@ -98,8 +72,6 @@ def conectar_sql_server():
                 f"ApplicationIntent={application_intent};"
             )
 
-            # A conexão é criada antes da mensagem de sucesso.
-            # Caso falhe, a exceção é propagada ao Airflow.
             conexao = pyodbc.connect(
                 string_conexao
             )
@@ -111,9 +83,6 @@ def conectar_sql_server():
 
             return conexao
 
-    # --------------------------------------------------------
-    # Fallback pelas variáveis de ambiente
-    # --------------------------------------------------------
 
     driver = os.getenv(
         "SQLSERVER_DRIVER",
@@ -172,34 +141,9 @@ def conectar_sql_server():
     return conexao
 
 
-# ============================================================
-# POSTGRESQL DATA WAREHOUSE
-# ============================================================
 
 def conectar_postgres():
-    """
-    Cria conexão com o PostgreSQL que armazena o Data Warehouse.
-
-    Prioridade:
-    1. Airflow Connection 'postgres_dw'
-    2. Variáveis de ambiente como fallback
-
-    O fallback é utilizado somente quando a Airflow Connection
-    não está disponível.
-
-    Caso a Airflow Connection exista, mas a conexão com o banco
-    falhe, a exceção é propagada. Dessa forma, o Apache Airflow
-    pode registrar corretamente a falha e executar os retries
-    configurados na DAG.
-
-    O fallback também permite que a ETL continue podendo ser
-    executada manualmente fora do contexto do Apache Airflow.
-    """
-
-    # --------------------------------------------------------
-    # Tenta obter a Connection cadastrada no Airflow
-    # --------------------------------------------------------
-
+   
     if BaseHook is not None:
         try:
             conexao_airflow = BaseHook.get_connection(
@@ -235,9 +179,7 @@ def conectar_postgres():
 
             return conexao
 
-    # --------------------------------------------------------
-    # Fallback pelas variáveis de ambiente
-    # --------------------------------------------------------
+
 
     host = os.getenv(
         "DW_POSTGRES_HOST",

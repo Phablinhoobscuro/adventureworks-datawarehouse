@@ -13,18 +13,13 @@ from etl.extract.extrair_fato_venda import (
 )
 
 
-# ============================================================
-# CONTROLE DE WATERMARK DO STAGING
-# ============================================================
+
 
 def buscar_watermark_staging(
     conexao_postgres,
     processo
 ):
-    """
-    Busca a última data carregada do SQL Server
-    para a camada de staging.
-    """
+
 
     sql = """
         SELECT ultima_execucao
@@ -56,12 +51,7 @@ def atualizar_watermark_staging(
     processo,
     nova_data
 ):
-    """
-    Atualiza o watermark do processo de staging.
-
-    Esta função não executa commit isoladamente.
-    O commit será realizado junto com a carga dos dados.
-    """
+   
 
     sql = """
         UPDATE controle.etl_watermark_staging
@@ -86,15 +76,10 @@ def atualizar_watermark_staging(
         cursor.close()
 
 
-# ============================================================
-# FUNÇÕES AUXILIARES
-# ============================================================
+
 
 def valor_ou_none(valor):
-    """
-    Converte valores NaN/NaT do Pandas para None,
-    permitindo o envio correto de NULL ao PostgreSQL.
-    """
+   
 
     if pd.isna(valor):
         return None
@@ -103,9 +88,7 @@ def valor_ou_none(valor):
 
 
 def data_python(valor):
-    """
-    Converte Timestamp do Pandas em datetime Python.
-    """
+
 
     if pd.isna(valor):
         return None
@@ -115,9 +98,7 @@ def data_python(valor):
     return valor.to_pydatetime()
 
 
-# ============================================================
-# STAGING - PRODUTO
-# ============================================================
+
 
 def carregar_stg_produto(
     conexao_sql_server,
@@ -237,9 +218,7 @@ def carregar_stg_produto(
     }
 
 
-# ============================================================
-# STAGING - TERRITÓRIO
-# ============================================================
+
 
 def carregar_stg_territorio(
     conexao_sql_server,
@@ -344,9 +323,7 @@ def carregar_stg_territorio(
     }
 
 
-# ============================================================
-# STAGING - VENDA
-# ============================================================
+
 
 def carregar_stg_venda(
     conexao_sql_server,
@@ -506,17 +483,12 @@ def carregar_stg_venda(
     }
 
 
-# ============================================================
-# PIPELINE COMPLETO DO STAGING
-# ============================================================
 
 def executar_pipeline_staging(
     conexao_sql_server,
     conexao_postgres
 ):
-    """
-    Executa a carga incremental completa do staging.
-    """
+   
 
     resultados = []
 

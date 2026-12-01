@@ -1,9 +1,6 @@
 def buscar_watermark(conexao_postgres, processo):
-    """
-    Retorna a última data de execução registrada para um processo.
-
-    Se o processo ainda não possuir watermark, retorna None.
-    """
+   
+    
 
     sql = """
         SELECT ultima_execucao
@@ -35,9 +32,7 @@ def atualizar_watermark(
     processo,
     nova_data
 ):
-    """
-    Atualiza a data de controle de um processo ETL.
-    """
+    
 
     sql = """
         UPDATE controle.etl_watermark

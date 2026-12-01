@@ -49,15 +49,9 @@ from etl.load.carregar_fato_venda import (
 )
 
 
-# ============================================================
-# DIMENSÃO PRODUTO
-# ============================================================
+
 
 def executar_dim_produto(conexao_postgres):
-    """
-    Executa a carga incremental de dw.dim_produto
-    utilizando stg.produto como origem.
-    """
 
     processo = "dim_produto"
 
@@ -106,9 +100,6 @@ def executar_dim_produto(conexao_postgres):
     }
 
 
-# ============================================================
-# DIMENSÃO TERRITÓRIO
-# ============================================================
 
 def executar_dim_territorio(conexao_postgres):
     """
@@ -163,18 +154,9 @@ def executar_dim_territorio(conexao_postgres):
     }
 
 
-# ============================================================
-# DIMENSÃO TEMPO
-# ============================================================
 
 def executar_dim_tempo(conexao_postgres):
-    """
-    Atualiza dw.dim_tempo utilizando as datas
-    existentes em stg.venda.
 
-    A dimensão tempo permanece determinística e
-    não utiliza watermark.
-    """
 
     df_extraido = extrair_stg_tempo(
         conexao_postgres
@@ -195,10 +177,6 @@ def executar_dim_tempo(conexao_postgres):
         "processados": resultado["processados"],
     }
 
-
-# ============================================================
-# FATO VENDA
-# ============================================================
 
 def executar_fato_venda(conexao_postgres):
     """
@@ -262,24 +240,7 @@ def executar_fato_venda(conexao_postgres):
     }
 
 
-# ============================================================
-# PIPELINE COMPLETO DO DATA WAREHOUSE
-# ============================================================
-
 def executar_pipeline_dw(conexao_postgres):
-    """
-    Executa a carga completa do Data Warehouse
-    utilizando somente a camada de staging.
-
-    Ordem:
-    1. dim_produto
-    2. dim_territorio
-    3. dim_tempo
-    4. fato_venda
-
-    A tabela fato é executada por último porque depende
-    das chaves substitutas das dimensões.
-    """
 
     resultados = []
 

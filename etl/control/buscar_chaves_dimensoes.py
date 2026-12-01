@@ -2,21 +2,12 @@ import pandas as pd
 
 
 def buscar_chaves_dimensoes(conexao_postgres):
-    """
-    Busca as chaves substitutas e as respectivas chaves de negócio
-    das dimensões necessárias para a transformação da fato_venda.
-
-    Retorna:
-        df_produto
-        df_territorio
-    """
+ 
 
     cursor = conexao_postgres.cursor()
 
     try:
-        # -----------------------------
-        # DIM_PRODUTO
-        # -----------------------------
+      
 
         cursor.execute(
             """
@@ -37,9 +28,7 @@ def buscar_chaves_dimensoes(conexao_postgres):
             ]
         )
 
-        # -----------------------------
-        # DIM_TERRITORIO
-        # -----------------------------
+     
 
         cursor.execute(
             """

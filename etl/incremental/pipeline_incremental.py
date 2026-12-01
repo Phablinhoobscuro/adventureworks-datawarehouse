@@ -62,9 +62,7 @@ def executar_dim_produto(
     conexao_sql_server,
     conexao_postgres
 ):
-    """
-    Executa a carga incremental de dw.dim_produto.
-    """
+  
 
     processo = "dim_produto"
 
@@ -117,9 +115,7 @@ def executar_dim_territorio(
     conexao_sql_server,
     conexao_postgres
 ):
-    """
-    Executa a carga incremental de dw.dim_territorio.
-    """
+  
 
     processo = "dim_territorio"
 
@@ -172,12 +168,7 @@ def executar_dim_tempo(
     conexao_sql_server,
     conexao_postgres
 ):
-    """
-    Atualiza a dimensão tempo.
 
-    A dimensão não utiliza watermark.
-    Datas já existentes são ignoradas durante a carga.
-    """
 
     df_extraido = extrair_dim_tempo(
         conexao_sql_server
@@ -203,9 +194,6 @@ def executar_fato_venda(
     conexao_sql_server,
     conexao_postgres
 ):
-    """
-    Executa a carga incremental de dw.fato_venda.
-    """
 
     processo = "fato_venda"
 
@@ -267,12 +255,7 @@ def executar_pipeline_incremental(
     conexao_sql_server,
     conexao_postgres
 ):
-    """
-    Executa a ETL incremental completa.
-
-    A ordem garante que as dimensões sejam carregadas antes
-    da tabela fato.
-    """
+    
 
     resultados = []
 

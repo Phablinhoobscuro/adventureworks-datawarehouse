@@ -1,10 +1,5 @@
 def carregar_dim_tempo(conexao_postgres, df):
-    """
-    Carrega datas em dw.dim_tempo.
 
-    Como a dimensão tempo é determinística e sua chave primária
-    é sk_tempo, registros já existentes são ignorados.
-    """
 
     if df.empty:
         return {

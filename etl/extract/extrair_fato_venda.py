@@ -2,17 +2,6 @@ import pandas as pd
 
 
 def extrair_fato_venda(conexao_sql_server, data_controle=None):
-    """
-    Extrai vendas do AdventureWorks.
-
-    Quando data_controle é informada, retorna apenas registros
-    novos ou modificados após a última execução da ETL.
-
-    O custo unitário utiliza prioritariamente o histórico de custos.
-    Caso não exista um custo histórico válido para a data da venda,
-    é utilizado o StandardCost atual do produto como fallback.
-    """
-
     sql = """
         SELECT
             soh.OrderDate,

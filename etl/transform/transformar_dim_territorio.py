@@ -2,10 +2,7 @@ import pandas as pd
 
 
 def transformar_dim_territorio(df):
-    """
-    Transforma os dados de territórios extraídos do AdventureWorks
-    para o formato esperado pela dimensão dw.dim_territorio.
-    """
+    
 
     df = df.copy()
 
@@ -17,9 +14,6 @@ def transformar_dim_territorio(df):
         "ModifiedDate": "modified_date"
     })
 
-    # -----------------------------
-    # CHAVE DE NEGÓCIO
-    # -----------------------------
 
     df["territory_id_oltp"] = pd.to_numeric(
         df["territory_id_oltp"],
@@ -35,9 +29,7 @@ def transformar_dim_territorio(df):
         .astype(int)
     )
 
-    # -----------------------------
-    # ATRIBUTOS TEXTUAIS
-    # -----------------------------
+   
 
     df["nome_territorio"] = (
         df["nome_territorio"]
@@ -54,18 +46,14 @@ def transformar_dim_territorio(df):
         .fillna("Não informado")
     )
 
-    # -----------------------------
-    # DATA DE ALTERAÇÃO DA ORIGEM
-    # -----------------------------
+
 
     df["modified_date"] = pd.to_datetime(
         df["modified_date"],
         errors="coerce"
     )
 
-    # -----------------------------
-    # REMOVER DUPLICIDADES
-    # -----------------------------
+
 
     df = df.drop_duplicates(
         subset=["territory_id_oltp"],

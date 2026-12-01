@@ -2,12 +2,6 @@ import pandas as pd
 
 
 def extrair_dim_territorio(conexao_sql_server, data_controle=None):
-    """
-    Extrai territórios de vendas do AdventureWorks.
-
-    Quando data_controle é informada, retorna apenas territórios
-    modificados após a última execução da ETL.
-    """
 
     sql = """
         SELECT

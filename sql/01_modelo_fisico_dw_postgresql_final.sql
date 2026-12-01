@@ -1,7 +1,6 @@
 -- ============================================================
 -- Projeto OLAP e ETL - AdventureWorks2016
 -- Modelo físico PostgreSQL - Star Schema de Vendas
--- Projeto individual
 -- ============================================================
 
 BEGIN;

@@ -37,17 +37,10 @@ from etl.incremental.pipeline_dw_staging import (
 )
 def etl_adventureworks_dw():
 
-    # ========================================================
-    # TESTAR POSTGRESQL
-    # ========================================================
 
     @task
     def testar_conexao_dw():
-        """
-        Valida a conexão com o PostgreSQL que contém
-        tanto a camada de staging quanto o Data Warehouse.
-        """
-
+        
         postgres = None
 
         try:
@@ -66,25 +59,10 @@ def etl_adventureworks_dw():
             if postgres is not None:
                 postgres.close()
 
-    # ========================================================
-    # PREPARAR STAR SCHEMA
-    # ========================================================
 
     @task
     def preparar_star_schema():
-        """
-        Cria ou valida automaticamente a estrutura
-        dimensional do Data Warehouse.
-
-        Executa:
-        01_modelo_fisico_dw_postgresql_final.sql
-        02_controle_etl.sql
-
-        Os scripts são idempotentes, portanto podem
-        ser executados novamente sem recriar ou
-        duplicar estruturas existentes.
-        """
-
+       
         arquivos_sql = [
             Path(
                 "/opt/airflow/sql/"
@@ -133,10 +111,6 @@ def etl_adventureworks_dw():
             cursor.close()
             postgres.close()
 
-    # ========================================================
-    # DIM PRODUTO
-    # ========================================================
-
     @task
     def carregar_dim_produto():
 
@@ -154,10 +128,6 @@ def etl_adventureworks_dw():
 
         finally:
             postgres.close()
-
-    # ========================================================
-    # DIM TERRITÓRIO
-    # ========================================================
 
     @task
     def carregar_dim_territorio():
@@ -177,10 +147,6 @@ def etl_adventureworks_dw():
         finally:
             postgres.close()
 
-    # ========================================================
-    # DIM TEMPO
-    # ========================================================
-
     @task
     def carregar_dim_tempo():
 
@@ -198,10 +164,6 @@ def etl_adventureworks_dw():
 
         finally:
             postgres.close()
-
-    # ========================================================
-    # FATO VENDA
-    # ========================================================
 
     @task
     def carregar_fato_venda():
@@ -221,9 +183,6 @@ def etl_adventureworks_dw():
         finally:
             postgres.close()
 
-    # ========================================================
-    # DEPENDÊNCIAS
-    # ========================================================
 
     inicio = testar_conexao_dw()
 

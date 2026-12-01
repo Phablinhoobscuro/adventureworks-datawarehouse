@@ -1,11 +1,5 @@
 def carregar_dim_produto(conexao_postgres, df):
-    """
-    Carrega produtos em dw.dim_produto.
 
-    Novos produtos são inseridos.
-    Produtos já existentes são atualizados segundo a estratégia
-    SCD Tipo 1, utilizando product_id_oltp como chave de negócio.
-    """
 
     if df.empty:
         return {

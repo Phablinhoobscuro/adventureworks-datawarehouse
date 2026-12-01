@@ -1,10 +1,6 @@
 import pandas as pd
 
 
-# ============================================================
-# PRODUTO
-# ============================================================
-
 def extrair_stg_produto(
     conexao_postgres,
     data_controle=None
@@ -46,10 +42,6 @@ def extrair_stg_produto(
     )
 
 
-# ============================================================
-# TERRITÓRIO
-# ============================================================
-
 def extrair_stg_territorio(
     conexao_postgres,
     data_controle=None
@@ -84,9 +76,6 @@ def extrair_stg_territorio(
     )
 
 
-# ============================================================
-# TEMPO
-# ============================================================
 
 def extrair_stg_tempo(conexao_postgres):
     """
@@ -160,9 +149,7 @@ def extrair_stg_tempo(conexao_postgres):
     return df
 
 
-# ============================================================
-# FATO VENDA
-# ============================================================
+
 
 def extrair_stg_fato_venda(
     conexao_postgres,

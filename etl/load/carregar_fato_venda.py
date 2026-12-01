@@ -2,16 +2,6 @@ import pandas as pd
 
 
 def carregar_fato_venda(conexao_postgres, df):
-    """
-    Carrega registros em dw.fato_venda.
-
-    A combinação sales_order_id + sales_order_detail_id representa
-    o grão da tabela fato.
-
-    Registros novos são inseridos.
-    Registros já existentes são atualizados, garantindo uma
-    carga incremental idempotente e sem duplicidades.
-    """
 
     if df.empty:
         return {

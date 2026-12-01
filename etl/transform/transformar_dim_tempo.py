@@ -2,16 +2,11 @@ import pandas as pd
 
 
 def transformar_dim_tempo(df):
-    """
-    Transforma o calendário gerado na extração para o formato
-    esperado pela dimensão dw.dim_tempo.
-    """
+   
 
     df = df.copy()
 
-    # -----------------------------
-    # PADRONIZAÇÃO DOS NOMES
-    # -----------------------------
+ 
 
     df = df.rename(columns={
         "TempoKey": "sk_tempo",
@@ -27,9 +22,7 @@ def transformar_dim_tempo(df):
         "FimDeSemana": "fim_de_semana"
     })
 
-    # -----------------------------
-    # DATA
-    # -----------------------------
+  
 
     df["data_completa"] = pd.to_datetime(
         df["data_completa"],
@@ -45,9 +38,7 @@ def transformar_dim_tempo(df):
         .dt.date
     )
 
-    # -----------------------------
-    # CAMPOS INTEIROS
-    # -----------------------------
+  
 
     colunas_inteiras = [
         "sk_tempo",
@@ -75,9 +66,7 @@ def transformar_dim_tempo(df):
             .astype(int)
         )
 
-    # -----------------------------
-    # NOMES DOS MESES
-    # -----------------------------
+ 
 
     meses = {
         1: "Janeiro",
@@ -99,9 +88,6 @@ def transformar_dim_tempo(df):
         .map(meses)
     )
 
-    # -----------------------------
-    # NOMES DOS DIAS DA SEMANA
-    # -----------------------------
 
     dias_semana = {
         1: "Segunda-feira",
@@ -118,18 +104,13 @@ def transformar_dim_tempo(df):
         .map(dias_semana)
     )
 
-    # -----------------------------
-    # FIM DE SEMANA
-    # -----------------------------
+   
 
     df["fim_de_semana"] = (
         df["fim_de_semana"]
         .astype(bool)
     )
 
-    # -----------------------------
-    # REMOVER DUPLICIDADES
-    # -----------------------------
 
     df = df.drop_duplicates(
         subset=["sk_tempo"],

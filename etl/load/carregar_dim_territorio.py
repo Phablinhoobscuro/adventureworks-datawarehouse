@@ -1,12 +1,4 @@
 def carregar_dim_territorio(conexao_postgres, df):
-    """
-    Carrega territórios em dw.dim_territorio.
-
-    Novos territórios são inseridos.
-    Territórios já existentes são atualizados segundo a estratégia
-    SCD Tipo 1, utilizando territory_id_oltp como chave de negócio.
-    """
-
     if df.empty:
         return {
             "processados": 0

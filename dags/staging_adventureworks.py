@@ -49,16 +49,9 @@ from etl.staging.pipeline_staging import (
 )
 def staging_adventureworks():
 
-    # ========================================================
-    # VALIDAR CONEXÕES
-    # ========================================================
 
     @task
     def testar_conexoes():
-        """
-        Valida o acesso ao SQL Server de origem
-        e ao PostgreSQL onde está o staging.
-        """
 
         sql_server = None
         postgres = None
@@ -87,21 +80,10 @@ def staging_adventureworks():
             if postgres is not None:
                 postgres.close()
 
-    # ========================================================
-    # GARANTIR ESTRUTURA DE STAGING
-    # ========================================================
-
+ 
     @task
     def preparar_staging():
-        """
-        Executa o script SQL responsável pela criação
-        do schema stg, tabelas, índices e watermarks.
-
-        Como o script utiliza IF NOT EXISTS e
-        ON CONFLICT DO NOTHING, pode ser executado
-        novamente sem recriar ou duplicar estruturas.
-        """
-
+    
         caminho_sql = Path(
             "/opt/airflow/sql/03_staging.sql"
         )
@@ -136,10 +118,6 @@ def staging_adventureworks():
             cursor.close()
             postgres.close()
 
-    # ========================================================
-    # STAGING PRODUTO
-    # ========================================================
-
     @task
     def carregar_produto():
         sql_server = conectar_sql_server()
@@ -163,9 +141,6 @@ def staging_adventureworks():
             sql_server.close()
             postgres.close()
 
-    # ========================================================
-    # STAGING TERRITÓRIO
-    # ========================================================
 
     @task
     def carregar_territorio():
@@ -190,10 +165,7 @@ def staging_adventureworks():
             sql_server.close()
             postgres.close()
 
-    # ========================================================
-    # STAGING VENDA
-    # ========================================================
-
+ 
     @task
     def carregar_venda():
         sql_server = conectar_sql_server()
@@ -217,9 +189,6 @@ def staging_adventureworks():
             sql_server.close()
             postgres.close()
 
-    # ========================================================
-    # INSTÂNCIAS DAS TASKS
-    # ========================================================
 
     inicio = testar_conexoes()
 
@@ -229,9 +198,6 @@ def staging_adventureworks():
     territorio = carregar_territorio()
     venda = carregar_venda()
 
-    # ========================================================
-    # DISPARAR DAG DO DATA WAREHOUSE
-    # ========================================================
 
     disparar_dw = TriggerDagRunOperator(
         task_id="disparar_dw",
@@ -241,9 +207,6 @@ def staging_adventureworks():
         deferrable=True,
     )
 
-    # ========================================================
-    # DEPENDÊNCIAS
-    # ========================================================
 
     inicio >> estrutura
 

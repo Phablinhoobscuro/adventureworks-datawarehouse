@@ -2,10 +2,6 @@ import pandas as pd
 
 
 def extrair_dim_tempo(conexao_sql_server):
-    """
-    Gera o calendário da dimensão tempo com base no período
-    existente nas vendas do AdventureWorks.
-    """
 
     sql = """
         SELECT
